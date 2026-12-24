@@ -1,0 +1,360 @@
+=== BUILD ===
+0033085688196
+=== STORAGE ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/block/dm-6  12G  4.3G  7.5G  37% /storage/emulated/0/Android/obb
+=== MEMORY ===
+MemTotal:        1710032 kB
+MemFree:           43324 kB
+MemAvailable:     452428 kB
+Buffers:           15320 kB
+Cached:           441348 kB
+SwapCached:         7888 kB
+Active:           396184 kB
+Inactive:         532368 kB
+=== CPU USAGE ===
+Load: 5.66 / 7.04 / 6.21
+CPU usage from 468401ms to 168344ms ago (2026-12-24 03:32:14.197 to 2026-12-24 03:37:14.254):
+  13% 386/fireos.hardware.audio.service: 12% user + 0.3% kernel / faults: 2 major
+  12% 575/installd: 1.1% user + 11% kernel / faults: 10354 minor 5 major
+  8% 13174/com.amazon.tv.settings.v2: 5.2% user + 2.7% kernel / faults: 3092 minor 33 major
+  6% 407/surfaceflinger: 2.6% user + 3.4% kernel / faults: 28 minor 1 major
+  2.8% 2074/com.amazon.tv.launcher: 2% user + 0.8% kernel / faults: 21276 minor 1351 major
+  2% 651/system_server: 1.6% user + 0.3% kernel / faults: 47177 minor 227 major
+  1.6% 2300/com.amazon.device.software.ota: 1.3% user + 0.3% kernel / faults: 13176 minor 1093 major
+  1.6% 1719/com.amazon.tv.ime: 1% user + 0.6% kernel / faults: 870 minor 27 major
+  1.5% 1177/com.amazon.device.services: 1.1% user + 0.3% kernel / faults: 14386 minor 283 major
+  0.9% 10135/com.amazon.firebat: 0.6% user + 0.2% kernel / faults: 1244 minor 1288 major
+  0.9% 232/logd: 0.5% user + 0.4% kernel / faults: 639 minor 19 major
+  0.7% 360/android.hardware.graphics.composer@2.1-service: 0.3% user + 0.4% kernel / faults: 3 minor
+  0.6% 2002/com.amazon.vizzini: 0.3% user + 0.2% kernel / faults: 1652 minor 151 major
+  0.5% 8061/com.amazon.whisperlink.core.android: 0.5% user + 0% kernel / faults: 7243 minor 62 major
+  0.5% 40/ksmd: 0% user + 0.5% kernel
+  0.5% 1717/com.amazon.neo.minerva: 0.3% user + 0.1% kernel / faults: 4389 minor 54 major
+  0.4% 152/hdmi_timer_kthr: 0% user + 0.4% kernel
+  0.4% 166/kworker/u8:3-kverityd: 0% user + 0.4% kernel
+  0.4% 41/ksmd_seeker: 0% user + 0.4% kernel
+  0.3% 127/kswapd0: 0% user + 0.3% kernel
+  0.3% 209/kworker/u8:4-vdp1_release_buffer: 0% user + 0.3% kernel
+  0.3% 182/disp_osd1_irq_k: 0% user + 0.3% kernel
+  0.3% 183/disp_osd2_irq_k: 0% user + 0.3% kernel
+  0.2% 4293/kworker/u8:5-kverityd: 0% user + 0.2% kernel
+  0.2% 186/video_disp0: 0% user + 0.2% kernel
+  0.2% 1132/com.android.networkstack.process: 0.1% user + 0% kernel / faults: 3373 minor 465 major
+  0.2% 903/hif_thread: 0% user + 0.2% kernel
+  0.2% 165/kworker/u8:2-devfreq_wq: 0% user + 0.2% kernel
+  0.2% 5785/com.netflix.ninja: 0.1% user + 0% kernel / faults: 519 minor 512 major
+  0.1% 12/rcu_preempt: 0% user + 0.1% kernel
+  0.1% 153/cec_timer_kthre: 0% user + 0.1% kernel
+  0.1% 13889/com.amazon.alexa.externalmediaplayer.fireos: 0.1% user + 0% kernel / faults: 3117 minor 1075 major
+  0.1% 187/video_disp1: 0% user + 0.1% kernel
+=== USER APPS ===
+package:com.nbcuni.com.nbcsports.liveextra.firetv
+package:com.amazon.tv.legal.notices.overlay.localisation.common
+package:com.amazon.firetv.youtube
+package:com.hulu.plus
+package:com.espn.gtv
+package:com.amazon.tv.settings.v2.overlay.localisation.common
+package:com.apktime.apktime
+package:com.foxsports.videogo
+package:com.bamnetworks.mobile.android.gameday.atbat
+package:com.sportzx.live
+package:com.handmark.sportcaster
+package:com.peacock.peacockfiretv
+package:com.nbaimd.gametime.nba2011.amazon
+package:com.angel.tv
+package:com.amazon.tv.parentalcontrols.overlay.localisation.common
+package:com.hbo.hbonow
+package:com.esaba.downloader
+package:com.cbs.ott
+package:com.netflix.ninja
+package:com.disney.disneyplus
+package:com.gotv.nflgamecenter.us.lite
+=== SYSTEM APPS ===
+package:com.android.cts.priv.ctsshim
+package:com.amazon.firetv.androidskillconnectioncapability
+package:com.amazon.alexamediaplayer.runtime.ftv
+package:com.android.internal.display.cutout.emulation.corner
+package:com.amazon.tv.resolutioncycler
+package:com.android.internal.display.cutout.emulation.double
+package:com.android.dynsystem
+package:com.amazon.platform.fdra
+package:com.amazon.spiderpork
+package:com.android.theme.icon.pebble
+package:com.amazon.neo.minerva
+package:com.amazon.dummy.settings
+package:com.amazon.tv.turnstile
+package:com.amazon.ssmsys
+package:com.amazon.tigris
+package:com.amazon.tv.acr
+package:com.amazon.tv.arc
+package:com.amazon.tv.ime
+package:com.amazon.whisperplay.contracts
+package:com.android.providers.media
+package:com.amazon.tv.consents
+package:com.android.networkstack.tethering.overlay
+package:com.amazon.venezia
+package:com.android.internal.systemui.navbar.gestural_wide_back
+package:com.amazon.dcp.contracts.library
+package:com.amazon.ftv.xpicker
+package:com.android.theme.icon.vessel
+package:com.android.theme.color.cinnamon
+package:com.amazon.hybridadidservice
+package:com.amazon.livedeviceservice
+package:com.amazon.vizzini
+package:com.amazon.tv.devicecontrolsettings
+package:com.android.protips
+package:com.amazon.connectivitycontroller
+package:com.android.theme.icon_pack.rounded.systemui
+package:com.amazon.bueller.photos
+package:com.android.networkstack.tethering.inprocess.overlay
+package:com.android.theme.icon.taperedrect
+package:com.ivona.orchestrator
+package:com.amazon.device.sync
+package:amazon.fireos
+package:com.amazon.device.logmanager
+package:com.amazon.appaccesskeyprovider
+package:com.amazon.tv.sysappsinternal.resources
+package:com.android.externalstorage
+package:com.amazon.shoptv.firetv.client
+package:com.amazon.dpcclient
+package:com.android.htmlviewer
+package:com.amazon.ceviche
+package:com.android.companiondevicemanager
+package:com.android.mms.service
+package:com.amazon.alta.h2clientservice
+package:com.android.providers.downloads
+package:com.amazon.tv.parentalcontrols
+package:com.android.providers.tv
+package:com.amazon.ftv.screensaver
+package:com.google.android.networkstack.tethering.overlay
+package:com.mediatek.tvinput
+package:com.android.theme.icon_pack.rounded.android
+package:com.amazon.tv.mattercohost
+package:com.amazon.tv.earlyaccess
+package:com.amazon.device_remote_config_sync_service
+package:com.amazon.neo.minerva.logcat
+package:com.amazon.tv.ooberesource
+package:com.android.theme.icon_pack.circular.themepicker
+package:com.amazon.connection_manager_neo_service
+package:com.amazon.dp.logger
+package:com.amazon.ods.kindleconnect
+package:com.amazon.alexa.datastore.app
+package:com.android.providers.downloads.ui
+package:com.android.pacprocessor
+package:com.amazon.tv.intentsupport
+package:com.android.networkstack
+package:com.amazon.sharingservice.android.client.proxy
+package:com.amazon.android.marketplace
+package:com.android.internal.display.cutout.emulation.hole
+package:com.android.internal.display.cutout.emulation.tall
+package:com.android.modulemetadata
+package:com.amazon.android.devicemodelinfo.resources
+package:com.android.certinstaller
+package:com.android.theme.color.black
+package:com.android.carrierconfig
+package:com.android.theme.color.green
+package:com.android.theme.color.ocean
+package:com.amazon.whisperjoin.middleware.v2.np
+package:com.android.theme.color.space
+package:com.android.internal.systemui.navbar.threebutton
+package:android
+package:com.amazon.prism.android.service
+package:com.amazon.spotify.mediabrowserservice
+package:com.amazon.tifobserver
+package:com.amazon.dialservice
+package:com.amazon.avsyncslider
+package:com.amazon.client.metrics.api
+package:com.amazon.tiramisubootsupport
+package:com.amazon.storage.manager
+package:com.amazon.aca
+package:com.amazon.ale
+package:com.amazon.cpl
+package:com.amazon.dcp
+package:com.amazon.imp
+package:com.amazon.ssm
+package:com.android.theme.icon_pack.rounded.launcher
+package:com.amazon.neodelegate
+package:com.amazon.tv.easyupgrade
+package:com.amazon.fireinputdevices
+package:com.android.mtp
+package:com.amazon.tv.settings.v2
+package:com.android.backupconfirm
+package:com.amazon.csm.htmlruntime
+package:com.amazon.tv.csapp
+package:com.amazon.diode
+package:com.amazon.logan
+package:com.amazon.perfc
+package:com.amazon.tahoe
+package:com.amazon.tcomm
+package:com.amazon.ftvads.deeplinking
+package:com.amazon.tv.legalresources
+package:com.android.statementservice
+package:com.amazon.rtcsessioncontroller
+package:com.amazon.alexadirectivebrokerservice
+package:com.amazon.ftvspatial
+package:com.android.internal.systemui.navbar.gestural_extra_wide_back
+package:com.amazon.sneakpeek
+package:com.amazon.storm.lightning.tutorial
+package:com.amazon.ace.sensorsd.service
+package:com.amazon.fireos.rescuepartycloud
+package:com.amazon.identity.auth.device.authorization
+package:com.amazon.wirelessmetrics.service
+package:com.android.providers.settings
+package:com.amazon.kindleautomatictimezone
+package:com.android.sharedstoragebackup
+package:com.amazon.uxcontrollerservice
+package:com.fireos.arcus.proxy
+package:com.android.theme.icon_pack.filled.settings
+package:com.android.dreams.basic
+package:com.amazon.smarthomemapviewapp
+package:com.amazon.whasettings
+package:com.amazon.firehomestarter
+package:com.amazon.securitysyncclient
+package:com.amazon.tv.routing
+package:com.android.theme.icon_pack.circular.settings
+package:com.amazon.tv.ftvambient
+package:com.amazon.device.messaging
+package:com.amazon.tv.ffsprovisioneeclient
+package:com.amazon.device.bluetoothkeymaplib
+package:com.amazon.ftv.profilepicker
+package:com.amazon.device.metrics
+package:com.amazon.device.messaging.sdk.internal.library
+package:com.amazon.tv.quicksettings.ui.overlay
+package:com.amazon.firetv.troubleshooting
+package:com.android.musicfx
+package:com.amazon.tv.devicecontrol
+package:com.amazon.systemnotices
+package:com.amazon.tv.ottssocompanionapp
+package:com.android.theme.icon.teardrop
+package:android.ext.shared
+package:com.android.onetimeinitializer
+package:com.amazon.tv.alexanotifications
+package:com.amazon.device.telemetry.emitter
+package:com.android.theme.icon_pack.rounded.themepicker
+package:com.android.keychain
+package:com.android.printservice.recommendation
+package:com.android.theme.icon_pack.filled.systemui
+package:android.ext.services
+package:com.android.wifi.resources
+package:com.amazon.comms.remotecalldisplay
+package:com.android.calllogbackup
+package:com.amazon.dummy.contacts
+package:com.android.safetyregulatoryinfo
+package:com.android.localtransport
+package:com.amazon.accessoryconfigservice
+package:com.android.packageinstaller
+package:com.amazon.device.blepa
+package:com.svox.pico
+package:com.amazon.tcomm.client
+package:com.amazon.tv.website_launcher
+package:com.amazon.tv.forcedotaupdater.v2
+package:com.android.theme.font.notoserifsource
+package:com.android.theme.icon_pack.filled.android
+package:com.android.proxyhandler
+package:com.android.internal.display.cutout.emulation.waterfall
+package:com.android.theme.icon_pack.circular.systemui
+package:com.amazon.autopairservice
+package:com.amazon.ftvcalibrationservice
+package:com.amazon.minitv.android.app
+package:com.amazon.device.details
+package:com.amazon.tmm.tutorial
+package:com.android.networkstack.tethering
+package:com.amazon.device.software.ota
+package:com.amazon.d3
+package:com.amazon.tv.developer.dataservice
+package:com.amazon.wifilocker
+package:com.amazon.audiohome
+package:com.amazon.dummy.calendar
+package:com.amazon.dcp.contracts.framework.library
+package:com.android.providers.partnerbookmarks
+package:com.android.smspush
+package:com.amazon.whisperlink.core.android
+package:com.amazon.tv.quicksettings.ui
+package:com.amazon.device.messaging.sdk.library
+package:com.fireos.usagestats.proxy
+package:com.amazon.dummy.gallery
+package:com.amazon.tv.notificationcenter
+package:com.amazon.tv.support
+package:com.android.theme.icon.squircle
+package:com.amazon.tv.alexaalerts
+package:com.amazon.tv.oobe
+package:com.amazon.aiondec
+package:com.amazon.neopactservice
+package:com.android.storagemanager
+package:com.android.bookmarkprovider
+package:com.amazon.tv.legal.notices
+package:com.amazon.tv.settings.core
+package:com.android.theme.icon_pack.filled.launcher
+package:com.android.networkstack.permissionconfig
+package:com.amazon.firebat
+package:com.amazon.dummy.alarmclock
+package:android.amazon.perm
+package:com.android.cts.ctsshim
+package:com.amazon.tv.keypolicymanager
+package:com.android.theme.icon_pack.circular.launcher
+package:com.amazon.kso.blackbird
+package:com.amazon.providers.contentsupport
+package:com.android.vpndialogs
+package:com.amazon.awvflingreceiver
+package:com.amazon.device.crashmanager
+package:com.amazon.application.compatibility.enforcer
+package:com.amazon.whisperplay.service.install
+package:com.ivona.tts.oem
+package:com.android.shell
+package:com.android.theme.icon_pack.filled.themepicker
+package:com.android.wallpaperbackup
+package:com.android.providers.blockednumber
+package:com.amazon.tv.launcher
+package:com.amazon.uxnotification
+package:com.android.providers.userdictionary
+package:com.android.providers.media.module
+package:com.amazon.cast.sink
+package:com.amazon.tv.inputpreference.service
+package:com.android.hotspot2.osulogin
+package:com.amazon.shoptv.client
+package:com.android.internal.systemui.navbar.gestural
+package:com.amazon.device.software.ota.override
+package:com.android.location.fused
+package:com.android.theme.color.orchid
+package:com.android.systemui
+package:com.android.theme.color.purple
+package:com.amazon.franktvinput
+package:com.android.bluetoothmidiservice
+package:com.android.permissioncontroller
+package:com.amazon.adep
+package:com.amazon.aria
+package:com.amazon.whad
+package:com.amazon.tcomm.jackson
+package:com.amazon.alexa.externalmediaplayer.fireos
+package:com.android.traceur
+package:com.amazon.tv.releasenotes
+package:com.amazon.privacypassservice
+package:com.amazon.gamehub
+package:com.amazon.cloud9
+package:android.auto_generated_rro_product__
+package:com.amazon.tv.livetv
+package:com.amazon.device.sync.sdk.internal
+package:com.amazon.connectivitydiag
+package:com.amazon.tv.matter
+package:com.android.bluetooth
+package:com.amazon.device.lowstoragemanager
+package:com.android.wallpaperpicker
+package:com.android.providers.contacts
+package:com.amazon.providers.tv
+package:com.android.theme.icon.roundedrect
+package:com.amazon.webview.chromium
+package:com.amazon.bueller.music
+package:com.amazon.hedwig
+package:com.android.internal.systemui.navbar.gestural_narrow_back
+package:com.amazon.fireos.cirruscloud
+package:com.amazon.iap.core
+package:com.android.theme.icon_pack.rounded.settings
+package:com.amazon.dummy.soundpicker
+package:com.amazon.dummy.music
+package:com.amazon.device.bluetoothpa
+package:com.amazon.media.recommendations
+package:android.auto_generated_rro_vendor__
+package:com.android.theme.icon_pack.circular.android
+package:com.amazon.application.compatibility.enforcer.sdk.library
+=== DISABLED APPS ===

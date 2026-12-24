@@ -1,0 +1,16 @@
+<resources>
+    <string name="weather_location_default">Houston, Texas</string>
+    <string name="weather_title">WEATHER  ·  %1$s</string>
+    <string name="weather_loading">Loading…</string>
+    <string name="weather_loading_detail">Getting the forecast</string>
+    <string name="weather_temperature">%1$d°</string>
+    <string name="weather_details">Feels %1$d°  ·  %2$d%% humidity  ·  Open-Meteo</string>
+    <string name="weather_no_temperature">—°</string>
+    <string name="weather_unavailable">Forecast unavailable</string>
+    <string name="weather_retry">Tap to retry or change city</string>
+    <string name="weather_dialog_title">Weather location</string>
+    <string name="weather_dialog_message">Enter a city or postal code</string>
+    <string name="weather_location_hint">City, state or postal code</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+</resources>
