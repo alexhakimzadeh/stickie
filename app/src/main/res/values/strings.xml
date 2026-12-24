@@ -1,4 +1,5 @@
 <resources>
+    <string name="last_used">↶   Last used · %1$s</string>
     <string name="weather_location_default">Houston, Texas</string>
     <string name="weather_title">WEATHER  ·  %1$s</string>
     <string name="weather_loading">Loading…</string>

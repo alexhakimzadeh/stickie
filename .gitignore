@@ -4,3 +4,28 @@ local.properties
 *.iml
 .idea/
 captures/
+
+# Local credentials and signing material
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+*.pem
+key.properties
+.env
+.env.*
+.aws/
+.android/
+
+# Generated device captures; keep the stable comparison images.
+screenshots/*
+!screenshots/stickie-aurora-netflix-final.png
+!screenshots/stickie-aurora-disney.png
+!screenshots/stickie-aurora-hulu.png
+!screenshots/stickie-aurora-icon.png
+
+# Temporary and host-specific files
+.DS_Store
+*.tmp
+*.log

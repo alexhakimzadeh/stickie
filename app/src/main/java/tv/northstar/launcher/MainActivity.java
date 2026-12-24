@@ -10,6 +10,13 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
+import android.graphics.BlurMaskFilter;
+import android.animation.ValueAnimator;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -88,15 +95,22 @@ public final class MainActivity extends Activity {
     private String weatherLocation;
     private HorizontalScrollView appRail;
     private TextView focusedTitle;
+    private TextView outgoingTitle;
+    private TextView lastUsedView;
+    private CinematicBackdrop aurora;
+    private ValueAnimator paletteAnimator;
+    private int currentAccent = 0xff147ac6;
+    private String displayedTitle = "";
     private TextView focusedSubtitle;
     private TextView settingsButton;
     private LinearLayout railView;
+    private View focusedTile;
     private boolean active;
     private final Runnable backgroundFrame = new Runnable() {
         @Override public void run() {
             if (!active || root == null || !getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("animate_background", true)) return;
             root.invalidate();
-            clockHandler.postDelayed(this, 66);
+            clockHandler.postDelayed(this, 50);
         }
     };
     private String page = "home";
@@ -121,6 +135,7 @@ public final class MainActivity extends Activity {
             for (String item : savedFavorites.split("\\n")) if (!item.isEmpty()) favorites.add(item);
         }
         timeZone = getSharedPreferences(PREFS, MODE_PRIVATE).getString("time_zone", "America/Chicago");
+        focusKey = getSharedPreferences(PREFS, MODE_PRIVATE).getString("last_focus", null);
         weatherVisible = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("weather_visible", true);
         weatherLocation = getSharedPreferences(PREFS, MODE_PRIVATE).getString(WEATHER_LOCATION, getString(R.string.weather_location_default));
         buildShell();
@@ -156,29 +171,31 @@ public final class MainActivity extends Activity {
     private void buildShell() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(48), dp(25), dp(48), dp(20));
+        root.setPadding(dp(28), dp(17), dp(28), dp(18));
         updateBackdrop();
         setContentView(root);
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView brand = label("stickie", 27, TEXT, true);
         brand.setLetterSpacing(-0.055f);
-        top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+        top.addView(brand);
+        TextView credit = label("Made by Alex Hakimzadeh", 12, TEXT, false);
+        LinearLayout.LayoutParams creditLp = new LinearLayout.LayoutParams(0, -2, 1);
+        creditLp.leftMargin = dp(17); top.addView(credit, creditLp);
         weatherTemperature = label("—°", 17, TEXT, true);
         weatherCondition = label("", 11, MUTED, false);
         weatherPlace = label("", 9, MUTED, false);
         weatherDetails = label("", 9, MUTED, false);
-        top.addView(weatherTemperature);
-        weatherTemperature.setVisibility(weatherVisible ? View.VISIBLE : View.GONE);
-        TextView separator = label("   ·   ", 15, MUTED, false);
-        top.addView(separator);
-        separator.setVisibility(weatherVisible ? View.VISIBLE : View.GONE);
+
         timeView = label("", 17, TEXT, true);
         top.addView(timeView);
         dateView = label("", 11, MUTED, false);
         LinearLayout.LayoutParams dateLp = new LinearLayout.LayoutParams(-2, -2);
         dateLp.leftMargin = dp(12);
         top.addView(dateView, dateLp);
+        LinearLayout.LayoutParams weatherLp = new LinearLayout.LayoutParams(-2, -2);
+        weatherLp.leftMargin = dp(15); top.addView(weatherTemperature, weatherLp);
+        weatherTemperature.setVisibility(weatherVisible ? View.VISIBLE : View.GONE);
         TextView settings = action("⚙", this::showSettings);
         settingsButton = settings;
         settings.setContentDescription("Settings");
@@ -197,7 +214,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(dp(46), dp(42));
         settingsLp.leftMargin = dp(16);
         top.addView(settings, settingsLp);
-        root.addView(top, new LinearLayout.LayoutParams(-1, dp(50)));
+        root.addView(top, new LinearLayout.LayoutParams(-1, dp(42)));
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams contentLp = new LinearLayout.LayoutParams(-1, 0, 1);
@@ -223,10 +240,12 @@ public final class MainActivity extends Activity {
 
     private void showHome() {
         page = "home";
+        String restoreKey = focusKey;
         content.removeAllViews();
         LinearLayout stage = new LinearLayout(this);
         stage.setOrientation(LinearLayout.VERTICAL);
         stage.setGravity(Gravity.BOTTOM);
+        stage.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         stage.setClipChildren(false); stage.setClipToPadding(false);
         content.addView(stage, new LinearLayout.LayoutParams(-1, -1));
         Map<String, Launchable> byId = new HashMap<>();
@@ -242,13 +261,21 @@ public final class MainActivity extends Activity {
             empty.addView(select, new LinearLayout.LayoutParams(-2, dp(55)));
             content.removeAllViews(); content.addView(empty, new LinearLayout.LayoutParams(-1, -1)); select.requestFocus(); return;
         }
-        focusedSubtitle = label("", 10, Color.rgb(179, 202, 207), true);
-        focusedSubtitle.setLetterSpacing(0.14f);
-        stage.addView(focusedSubtitle);
-        focusedTitle = label("", 33, TEXT, true);
-        focusedTitle.setLetterSpacing(-0.025f);
-        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(-1, dp(56));
-        titleLp.topMargin = dp(5); stage.addView(focusedTitle, titleLp);
+        LinearLayout captionRow = new LinearLayout(this);
+        captionRow.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout titleLayer = new FrameLayout(this);
+        displayedTitle = "";
+        focusedTitle = label("", 33, TEXT, true); focusedTitle.setSingleLine(true);
+        outgoingTitle = label("", 33, TEXT, true); outgoingTitle.setSingleLine(true);
+        focusedTitle.setLetterSpacing(-0.025f); outgoingTitle.setLetterSpacing(-0.025f);
+        titleLayer.addView(outgoingTitle, new FrameLayout.LayoutParams(-1, -1));
+        titleLayer.addView(focusedTitle, new FrameLayout.LayoutParams(-1, -1));
+        captionRow.addView(titleLayer, new LinearLayout.LayoutParams(0, dp(55), 1));
+        lastUsedView = action("", this::launchLastUsed);
+        lastUsedView.setTextSize(12); lastUsedView.setVisibility(View.GONE);
+        captionRow.addView(lastUsedView, new LinearLayout.LayoutParams(-2, dp(44)));
+        stage.addView(captionRow, new LinearLayout.LayoutParams(-1, dp(55)));
+        updateLastUsed();
         appRail = new HorizontalScrollView(this);
         appRail.setHorizontalScrollBarEnabled(false); appRail.setFillViewport(false);
         appRail.setClipChildren(false); appRail.setClipToPadding(false);
@@ -256,20 +283,23 @@ public final class MainActivity extends Activity {
         LinearLayout rail = new LinearLayout(this);
         rail.setOrientation(LinearLayout.HORIZONTAL); rail.setGravity(Gravity.CENTER_VERTICAL);
         rail.setClipChildren(false); rail.setClipToPadding(false);
-        rail.setPadding(dp(14), dp(20), dp(70), dp(22));
+        rail.setPadding(dp(9), dp(22), dp(70), dp(26));
         railView = rail;
         appRail.addView(rail);
-        LinearLayout.LayoutParams railLp = new LinearLayout.LayoutParams(-1, dp(166));
-        railLp.bottomMargin = dp(28); stage.addView(appRail, railLp);
+        LinearLayout.LayoutParams railLp = new LinearLayout.LayoutParams(-1, dp(132));
+        railLp.bottomMargin = dp(45); stage.addView(appRail, railLp);
         for (Launchable app : selected) {
             View card = appCard(app, false);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(174), dp(108)); lp.rightMargin = dp(18);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(120), dp(68)); lp.rightMargin = dp(10);
             rail.addView(card, lp);
         }
-        View target = focusKey == null ? null : rail.findViewWithTag(focusKey);
+        View target = restoreKey == null ? null : rail.findViewWithTag(restoreKey);
         if (target == null) target = rail.getChildAt(0);
+        stage.setAlpha(0f); stage.setTranslationY(dp(14));
+        stage.animate().alpha(1f).translationY(0).setDuration(350).setInterpolator(new DecelerateInterpolator()).start();
         View initialTarget = target;
-        initialTarget.post(() -> { if (page.equals("home")) initialTarget.requestFocus(); });
+        stage.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        initialTarget.post(() -> { if (page.equals("home") && initialTarget.isAttachedToWindow()) initialTarget.requestFocus(); });
     }
 
     private void showSettings() {
@@ -291,9 +321,11 @@ public final class MainActivity extends Activity {
         addSetting(panel, "Home button configuration", this::openHomeConfiguration);
         addSetting(panel, "Open Fire TV Settings", this::openSettings);
         addSetting(panel, "Amazon Home", this::openAmazonHome);
-        addSetting(panel, "About stickie", () -> new AlertDialog.Builder(this).setTitle("stickie").setMessage("Weather by Open-Meteo.").setPositiveButton("OK", null).show());
+        addSetting(panel, "About stickie", () -> new AlertDialog.Builder(this).setTitle("stickie").setMessage("Made by Alex Hakimzadeh\n\nWeather by Open-Meteo.").setPositiveButton("OK", null).show());
         ScrollView scroll = new ScrollView(this); scroll.addView(panel);
         content.addView(scroll); panel.getChildAt(1).requestFocus();
+        scroll.setAlpha(0f); scroll.setTranslationY(dp(8));
+        scroll.animate().alpha(1f).translationY(0f).setDuration(250).setInterpolator(new DecelerateInterpolator()).start();
     }
 
     private void showAppearance() {
@@ -314,14 +346,14 @@ public final class MainActivity extends Activity {
     private void showBackground() {
         int current = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("background", 0);
         new AlertDialog.Builder(this).setTitle("Background")
-            .setSingleChoiceItems(new String[]{"Tidal", "Dusk", "Ember"}, current, (dialog, which) -> {
+            .setSingleChoiceItems(new String[]{"Adaptive", "Ocean", "Ember"}, current, (dialog, which) -> {
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt("background", which).apply();
-                updateBackdrop(); dialog.dismiss();
+                updateBackdrop(); if (focusKey != null) for (Launchable app : apps) if (focusKey.equals(app.component.flattenToString())) applyAccent(app); dialog.dismiss();
             }).setNegativeButton("Cancel", null).show();
     }
 
     private void updateBackdrop() {
-        root.setBackground(new CinematicBackdrop(getSharedPreferences(PREFS, MODE_PRIVATE).getInt("background", 0)));
+        aurora = new CinematicBackdrop(); root.setBackground(aurora);
     }
 
     private void openHomeConfiguration() {
@@ -565,7 +597,7 @@ public final class MainActivity extends Activity {
     private void renderApps() { showHome(); }
 
     private View appCard(Launchable app, boolean unused) {
-        android.widget.FrameLayout card = new android.widget.FrameLayout(this);
+        FrameLayout card = new FrameLayout(this);
         card.setFocusable(true); card.setClickable(true); card.setTag(app.component.flattenToString());
         card.setClipChildren(false); card.setClipToPadding(false);
         card.setOnKeyListener((v, key, event) -> {
@@ -576,38 +608,121 @@ public final class MainActivity extends Activity {
                 if (next >= 0 && next < railView.getChildCount()) railView.getChildAt(next).requestFocus();
                 return true;
             }
-            if (key == KeyEvent.KEYCODE_DPAD_UP) { settingsButton.requestFocus(); return true; }
+            if (key == KeyEvent.KEYCODE_DPAD_UP) {
+                if (lastUsedView != null && lastUsedView.getVisibility() == View.VISIBLE) lastUsedView.requestFocus(); else settingsButton.requestFocus();
+                return true;
+            }
             return false;
         });
-        GradientDrawable surface = new GradientDrawable(); surface.setColor(Color.rgb(25, 35, 43)); surface.setCornerRadius(dp(12));
+        GradientDrawable surface;
+        if (app.banner == null) {
+            int accent = accentFor(app);
+            float[] hsv = new float[3]; Color.colorToHSV(accent, hsv);
+            hsv[1] *= .65f; hsv[2] = .32f;
+            int top = Color.HSVToColor(hsv);
+            hsv[2] = .10f;
+            surface = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{top, Color.HSVToColor(hsv), 0xff080d18});
+        } else {
+            surface = new GradientDrawable(); surface.setColor(0xff0b101b);
+        }
+        surface.setCornerRadius(dp(9));
         card.setBackground(surface); card.setClipToOutline(true);
         ImageView art = new ImageView(this);
-        art.setImageDrawable(app.banner != null ? app.banner : app.icon);
-        art.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        android.widget.FrameLayout.LayoutParams artLp = new android.widget.FrameLayout.LayoutParams(-1, -1);
-        if (app.banner == null) { artLp.setMargins(dp(35), dp(15), dp(35), dp(15)); }
+        art.setImageDrawable(app.banner != null ? app.banner : app.icon); art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        FrameLayout.LayoutParams artLp = new FrameLayout.LayoutParams(-1, -1);
+        if (app.banner == null) artLp.setMargins(dp(20), dp(8), dp(20), dp(8));
         card.addView(art, artLp);
         card.setOnFocusChangeListener((v, focused) -> {
-            v.animate().scaleX(focused ? 1.09f : 1f).scaleY(focused ? 1.09f : 1f).alpha(focused ? 1f : 0.78f).setDuration(160).start();
-            v.setElevation(focused ? dp(12) : 0);
+            v.animate().cancel();
+            v.animate().scaleX(focused ? 1.14f : 1f).scaleY(focused ? 1.14f : 1f).alpha(focused ? 1f : .76f)
+                .setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
+            v.setElevation(focused ? dp(16) : 0);
             if (focused) {
-                focusKey = app.component.flattenToString();
-                focusedTitle.animate().alpha(0f).setDuration(70).withEndAction(() -> {
-                    focusedTitle.setText(app.title); focusedTitle.animate().alpha(1f).setDuration(100).start();
-                }).start();
+                focusedTile = v;
+                focusKey = app.component.flattenToString(); animateTitle(app.title.toString()); applyAccent(app);
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("last_focus", focusKey).apply();
                 v.post(() -> {
                     if (appRail == null || !v.hasFocus()) return;
-                    int left = v.getLeft() - dp(20);
-                    int right = v.getRight() + dp(20);
-                    int viewportLeft = appRail.getScrollX();
-                    int viewportRight = viewportLeft + appRail.getWidth();
+                    int left = v.getLeft() - dp(19), right = v.getRight() + dp(19);
+                    int viewportLeft = appRail.getScrollX(), viewportRight = viewportLeft + appRail.getWidth();
                     if (left < viewportLeft) appRail.smoothScrollTo(Math.max(0, left), 0);
                     else if (right > viewportRight) appRail.smoothScrollTo(right - appRail.getWidth(), 0);
                 });
             }
         });
-        card.setOnClickListener(v -> launch(app.component));
+        card.setOnClickListener(v -> {
+            v.animate().scaleX(1.04f).scaleY(1.04f).alpha(.85f).setDuration(150)
+                .withEndAction(() -> { v.setAlpha(1f); launch(app.component); }).start();
+        });
         return card;
+    }
+
+    private void animateTitle(String next) {
+        if (focusedTitle == null || next.equals(displayedTitle)) return;
+        focusedTitle.animate().cancel(); outgoingTitle.animate().cancel();
+        outgoingTitle.setText(focusedTitle.getText()); outgoingTitle.setAlpha(focusedTitle.getAlpha()); outgoingTitle.setTranslationY(focusedTitle.getTranslationY());
+        focusedTitle.setText(next); focusedTitle.setAlpha(0f); focusedTitle.setTranslationY(dp(5)); displayedTitle = next;
+        outgoingTitle.animate().alpha(0f).translationY(-dp(5)).setDuration(200).setInterpolator(new DecelerateInterpolator()).start();
+        focusedTitle.animate().alpha(1f).translationY(0).setDuration(200).setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    private void applyAccent(Launchable app) {
+        int target = accentFor(app);
+        if (paletteAnimator != null) paletteAnimator.cancel();
+        int start = currentAccent;
+        paletteAnimator = ValueAnimator.ofArgb(start, target); paletteAnimator.setDuration(760);
+        paletteAnimator.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        paletteAnimator.addUpdateListener(a -> { currentAccent = (int)a.getAnimatedValue(); if (root != null) root.invalidate(); });
+        paletteAnimator.start();
+    }
+
+    private int accentFor(Launchable app) {
+        String pkg = app.component.getPackageName();
+        android.content.SharedPreferences prefs = getSharedPreferences("artwork_accents", MODE_PRIVATE);
+        if (prefs.contains(pkg)) return prefs.getInt(pkg, 0xff2079d0);
+        int fallback = pkg.contains("netflix") || pkg.contains("youtube") ? 0xffe52140
+                : pkg.contains("hulu") ? 0xff00c57e : pkg.contains("peacock") ? 0xff7659dc : 0xff1789e5;
+        int result = fallback;
+        Drawable source = app.banner != null ? app.banner : app.icon;
+        if (source != null) {
+            try {
+                Bitmap bitmap = Bitmap.createBitmap(48, 27, Bitmap.Config.ARGB_8888);
+                Canvas c = new Canvas(bitmap); Rect old = new Rect(source.getBounds()); source.setBounds(0, 0, 48, 27); source.draw(c); source.setBounds(old);
+                float[] hsv = new float[3]; double[] weights = new double[12];
+                for (int y = 0; y < 27; y++) for (int x = 0; x < 48; x++) {
+                    int color = bitmap.getPixel(x,y); Color.colorToHSV(color, hsv);
+                    if (Color.alpha(color) > 128 && hsv[1] > .38f && hsv[2] > .22f) weights[(int)(hsv[0]/30f)%12] += hsv[1]*hsv[2];
+                }
+                int best = 0; for (int i=1; i<12; i++) if (weights[i]>weights[best]) best=i;
+                if (weights[best] > 20) result = Color.HSVToColor(new float[]{best*30f+15f, .82f, .92f});
+                bitmap.recycle();
+            } catch (RuntimeException ignored) { result = fallback; }
+        }
+        prefs.edit().putInt(pkg, result).apply(); return result;
+    }
+
+    private void updateLastUsed() {
+        if (lastUsedView == null) return;
+        String saved = getSharedPreferences(PREFS, MODE_PRIVATE).getString("last_used", "");
+        Launchable match = null;
+        for (Launchable app : apps) if (app.component.flattenToString().equals(saved) && favorites.contains(saved)) { match = app; break; }
+        if (match == null) { lastUsedView.setVisibility(View.GONE); return; }
+        lastUsedView.setText(getString(R.string.last_used, match.title)); lastUsedView.setVisibility(View.VISIBLE);
+        lastUsedView.setOnKeyListener((v, key, event) -> {
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN && railView != null && railView.getChildCount()>0) {
+                View target = railView.findViewWithTag(focusKey); (target == null ? railView.getChildAt(0) : target).requestFocus(); return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_UP) { settingsButton.requestFocus(); return true; }
+            return false;
+        });
+    }
+
+    private void launchLastUsed() {
+        String saved = getSharedPreferences(PREFS, MODE_PRIVATE).getString("last_used", "");
+        if (!favorites.contains(saved)) return;
+        ComponentName component = ComponentName.unflattenFromString(saved);
+        if (component != null) launch(component);
     }
 
     private GradientDrawable focusBackground(boolean focused) {
@@ -622,6 +737,7 @@ public final class MainActivity extends Activity {
         try {
             Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("last_used", component.flattenToString()).apply();
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(this, "This app cannot be opened right now", Toast.LENGTH_SHORT).show();
         }
@@ -651,25 +767,103 @@ public final class MainActivity extends Activity {
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + 0.5f); }
 
     private final class CinematicBackdrop extends Drawable {
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final int theme;
-        CinematicBackdrop(int theme) { this.theme = theme; }
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final Paint texturePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private final Bitmap[] ribbons = new Bitmap[3];
+        private final Bitmap texture;
+        CinematicBackdrop() {
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = 2;
+            Bitmap luminance = BitmapFactory.decodeResource(getResources(), R.drawable.aurora_luminance, options);
+            if (luminance == null) {
+                texture = null;
+            } else {
+                int width = luminance.getWidth(), height = luminance.getHeight();
+                int[] pixels = new int[width * height];
+                luminance.getPixels(pixels, 0, width, 0, 0, width, height);
+                for (int i = 0; i < pixels.length; i++) {
+                    int c = pixels[i];
+                    int alpha = (54 * Color.red(c) + 183 * Color.green(c) + 19 * Color.blue(c)) >> 8;
+                    pixels[i] = (alpha << 24) | 0x00ffffff;
+                }
+                texture = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+                luminance.recycle();
+            }
+            for (int band=0; band<ribbons.length; band++) {
+                Bitmap layer = Bitmap.createBitmap(480, 270, Bitmap.Config.ARGB_8888);
+                Canvas c = new Canvas(layer);
+                Paint light = new Paint(Paint.ANTI_ALIAS_FLAG);
+                Path path = new Path(); path.moveTo(-55, 24 + band*27);
+                path.cubicTo(80, -22 + band*21, 128, 99 + band*13, 250, 126 + band*3);
+                path.cubicTo(350, 154 - band*4, 345, 53 + band*15, 535, 100 + band*14);
+                light.setStyle(Paint.Style.STROKE); light.setStrokeCap(Paint.Cap.ROUND); light.setColor(Color.WHITE);
+                light.setShader(new LinearGradient(0,0,480,90,new int[]{0x00ffffff,0xd0ffffff,0xd0ffffff,0x00ffffff},null,Shader.TileMode.CLAMP));
+                light.setStrokeWidth(29); light.setMaskFilter(new BlurMaskFilter(19, BlurMaskFilter.Blur.NORMAL)); c.drawPath(path,light);
+                light.setStrokeWidth(8); light.setMaskFilter(new BlurMaskFilter(7, BlurMaskFilter.Blur.NORMAL)); c.drawPath(path,light);
+                light.setMaskFilter(null); light.setStrokeWidth(1.2f); light.setAlpha(105); c.drawPath(path,light);
+                ribbons[band] = layer;
+            }
+        }
         @Override public void draw(Canvas canvas) {
             float w = getBounds().width(), h = getBounds().height();
             boolean moving = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("animate_background", true);
             double t = moving ? SystemClock.uptimeMillis() / 1000.0 : 0;
-            int base = theme == 1 ? 0xff0c0c18 : theme == 2 ? 0xff120e12 : 0xff080e17;
-            int middle = theme == 1 ? 0xff1b192b : theme == 2 ? 0xff27191c : 0xff102332;
-            paint.setShader(new LinearGradient(0, 0, w, h, new int[]{base, middle, 0xff080b10}, null, Shader.TileMode.CLAMP));
-            canvas.drawRect(0, 0, w, h, paint);
-            float x = (float)(w * (0.68 + 0.12 * Math.sin(t / 73.0)));
-            float y = (float)(h * (0.38 + 0.10 * Math.cos(t / 89.0)));
-            int glow = theme == 1 ? 0x553d517d : theme == 2 ? 0x556e4336 : 0x554a777e;
-            paint.setShader(new RadialGradient(x, y, w * 0.65f, new int[]{glow, 0x172a4e58, 0x00000000}, null, Shader.TileMode.CLAMP));
-            canvas.drawRect(0, 0, w, h, paint);
-            paint.setShader(new LinearGradient(0, h * .55f, 0, h, new int[]{0x0004080d, 0xc0080b10}, null, Shader.TileMode.CLAMP));
-            canvas.drawRect(0, 0, w, h, paint); paint.setShader(null);
+            int accent = currentAccent;
+            float[] hsv = new float[3]; Color.colorToHSV(accent, hsv);
+            int theme = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("background", 0);
+            float hueOffset = theme == 1 ? 30 : theme == 2 ? 325 : 52;
+            int secondary = Color.HSVToColor(new float[]{(hsv[0]+hueOffset)%360, .82f, .95f});
+            canvas.drawColor(0xff030714);
+            paint.setShader(new RadialGradient(w*.48f,h*.36f,w*.8f,new int[]{withAlpha(accent,70),0x10091d3d,0x00000000},null,Shader.TileMode.CLAMP));
+            canvas.drawRect(0,0,w,h,paint); paint.setShader(null);
+            paint.setAlpha(35);
+            for (int band=0; band<ribbons.length; band++) {
+                float dx = moving ? (float)Math.sin(t*.10+band)*w*.018f : 0;
+                float dy = moving ? (float)Math.sin(t*.21+band*1.3)*h*.025f : 0;
+                paint.setColorFilter(new android.graphics.PorterDuffColorFilter(band == 1 ? secondary : accent, android.graphics.PorterDuff.Mode.SRC_IN));
+                canvas.drawBitmap(ribbons[band],null,new android.graphics.RectF(dx,dy,w+dx,h+dy),paint);
+            }
+            paint.setColorFilter(null); paint.setAlpha(255);
+
+            if (texture != null) {
+                // Brightness is baked into the alpha mask once; the GPU then
+                // recolors and gently skews the cached layer during movement.
+                drawTextureLayer(canvas, w, h, t, moving, accent, 235, 1f);
+            }
+            paint.setShader(new LinearGradient(0,h*.46f,0,h*.95f,new int[]{0x00020612,0xe9020510},null,Shader.TileMode.CLAMP));
+            canvas.drawRect(0,h*.46f,w,h,paint);
+            if (page.equals("home") && focusedTile != null && focusedTile.isAttachedToWindow()) {
+                int[] tile = new int[2]; int[] origin = new int[2];
+                focusedTile.getLocationOnScreen(tile); root.getLocationOnScreen(origin);
+                float gx = tile[0] - origin[0] + focusedTile.getWidth() / 2f;
+                float gy = tile[1] - origin[1] + focusedTile.getHeight() * .9f;
+                float radius = Math.max(1, focusedTile.getWidth()*1.15f);
+                paint.setShader(new RadialGradient(gx,gy,radius,
+                    new int[]{withAlpha(accent,185),withAlpha(accent,58),0x00000000},null,Shader.TileMode.CLAMP));
+                canvas.drawRect(gx-radius,gy-radius,gx+radius,gy+radius,paint);
+            }
+            paint.setShader(null);
         }
+
+        private void drawTextureLayer(Canvas canvas, float w, float h, double seconds,
+                                      boolean moving, int color, int alpha, float strength) {
+            float dx = moving ? (float) Math.sin(seconds * .16) * w * .009f * strength : 0;
+            float dy = moving ? (float) Math.sin(seconds * .22 + 1.1) * h * .012f * strength : 0;
+            float skew = moving ? (float) Math.sin(seconds * .14) * .012f * strength : 0;
+            texturePaint.setColorFilter(new android.graphics.LightingColorFilter(color, 0));
+            texturePaint.setAlpha(alpha);
+            canvas.save();
+            canvas.translate(w * .5f, h * .5f);
+            canvas.skew(skew, 0);
+            canvas.translate(-w * .5f, -h * .5f);
+            canvas.drawBitmap(texture, null, new android.graphics.RectF(-w*.035f+dx, -h*.025f+dy,
+                    w*1.035f+dx, h*1.025f+dy), texturePaint);
+            canvas.restore();
+            texturePaint.setColorFilter(null);
+            texturePaint.setAlpha(255);
+        }
+
+        private int withAlpha(int c, int a) { return Color.argb(a,Color.red(c),Color.green(c),Color.blue(c)); }
         @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
         @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); }
         @Override public int getOpacity() { return PixelFormat.OPAQUE; }
